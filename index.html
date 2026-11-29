@@ -24,6 +24,17 @@ small{color:#9a968a}
 #jk{position:absolute;width:50px;height:50px;border-radius:50%;background:#fff5;left:30px;top:30px}
 .tb{width:74px;height:74px;border-radius:50%;background:#b3261ecc;border:2px solid #fff6;color:#fff;font:bold 13px sans-serif;display:flex;align-items:center;justify-content:center}
 input{background:#111;color:#fff;border:1px solid #555}
+@media (max-width:900px),(max-height:520px){
+#tc .tb{width:52px!important;height:52px!important;font-size:11px!important;border-width:1px}
+#tc #bf{width:84px!important;height:84px!important;right:18px!important;bottom:22px!important;font-size:15px!important}
+#tc #ba{right:112px!important;bottom:22px!important}
+#tc #bw{right:172px!important;bottom:22px!important}
+#tc #bs{right:232px!important;bottom:22px!important}
+#tc #bm{right:292px!important;bottom:22px!important}
+#tc #br{right:112px!important;bottom:82px!important}
+#tc #bh{right:172px!important;bottom:82px!important;font-size:20px!important}
+#tc #bz{right:232px!important;bottom:82px!important;font-size:20px!important}
+}
 </style></head><body>
 <div id="hud"><div id="wv"></div><div id="xp"></div><div id="scope"></div><div id="pts"></div><div id="hp"></div><div id="am"></div><div id="msg"></div><div id="cross"></div><div id="dmg"></div></div>
 <canvas id="mm" width="150" height="150" style="position:fixed;right:12px;top:48px;border:2px solid #fff4;border-radius:50%;pointer-events:auto;display:none"></canvas>
@@ -283,7 +294,7 @@ window.setTeam=(id,i)=>{if(!NET.host)return;NET.tm[id]=i;shop('Armory');netTick(
 let MYID='';try{MYID=localStorage.getItem('dh_uid')||'';if(!MYID){MYID=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('dh_uid',MYID)}}catch(e){MYID=Math.random().toString(36).slice(2,14)}
 // Owner permanent bans: edit BANNED here and/or bans.json next to this file ({"playerId":"name"})
 const BANNED={};
-const ADMIN_PASS='Vivaanc235_bear60';
+const ADMIN_PASS='changeme';
 const BANS=Object.assign({},BANNED);
 function banScreen(){S.state='banned';md=0;try{document.exitPointerLock()}catch(e){}const o=$('ov');o.style.display='flex';o.innerHTML='<h1>BANNED</h1><div style="font-size:22px;max-width:520px;text-align:center">You have been permanently banned from this game by its creator.</div>'}
 try{fetch('bans.json?'+Date.now()).then(r=>r.ok?r.json():{}).then(j=>{if(Array.isArray(j))j=Object.fromEntries(j.map(u=>[u,'']));for(const k in j)BANS[k]=String(j[k]||'');if(BANS[MYID])banScreen()}).catch(()=>{})}catch(e){}
