@@ -113,9 +113,9 @@ const WP=[
 {n:'Flare Gun',p:500,d:60,r:1.2,mag:1,res:12,pel:1,sp:.004,rl:1.6,l:.4,auto:0,flare:1}];
 const ORD=WP.map((_,i)=>i).sort((a,b)=>WP[a].p-WP[b].p);
 const S0=()=>{try{return JSON.parse(localStorage.getItem('deadhour')||'null')}catch(e){return null}};
-const S={med:0,mc:0,run:{e:0,k:0,s:{}},tmode:0,pvp:0,blast:0,xp:0,chests:0,bc:0,pts:0,hp:100,wave:0,cur:0,own:WP.map((_,i)=>i?0:1),am:WP.map(w=>({m:w.mag,r:w.res})),state:'shop',rl:0,cd:0,kick:0,queue:0,sp:0,kills:0};
-{const v=S0();if(v){S.pts=v.pts||0;if(v.own)S.own=WP.map((_,i)=>v.own[i]?1:0);if(v.am)S.am=WP.map((w,i)=>(v.am[i]&&v.am[i].m!=null)?v.am[i]:{m:w.mag,r:w.res});S.cur=S.own[v.cur]?v.cur:0;S.best=v.best||0;S.blast=v.bl||0;S.xp=v.xp||0;S.chests=v.ch||0;S.med=v.mk||0}}
-function save(){try{localStorage.setItem('deadhour',JSON.stringify({mk:S.med,bl:S.blast,xp:S.xp,ch:S.chests,pts:S.admin?(S.ptsBak||0):S.pts,own:S.own,am:S.am,cur:S.cur,best:Math.max(S.best||0,S.wave)}))}catch(e){}}
+const S={dur:WP.map(()=>100),med:0,mc:0,run:{e:0,k:0,s:{}},tmode:0,pvp:0,blast:0,xp:0,chests:0,bc:0,pts:0,hp:100,wave:0,cur:0,own:WP.map((_,i)=>i?0:1),am:WP.map(w=>({m:w.mag,r:w.res})),state:'shop',rl:0,cd:0,kick:0,queue:0,sp:0,kills:0};
+{const v=S0();if(v){S.pts=v.pts||0;if(v.own)S.own=WP.map((_,i)=>v.own[i]?1:0);if(v.am)S.am=WP.map((w,i)=>(v.am[i]&&v.am[i].m!=null)?v.am[i]:{m:w.mag,r:w.res});S.cur=S.own[v.cur]?v.cur:0;S.best=v.best||0;S.blast=v.bl||0;S.xp=v.xp||0;S.chests=v.ch||0;S.med=v.mk||0;if(v.dur)S.dur=WP.map((_,i)=>typeof v.dur[i]=='number'?v.dur[i]:100)}}
+function save(){try{localStorage.setItem('deadhour',JSON.stringify({dur:S.dur,mk:S.med,bl:S.blast,xp:S.xp,ch:S.chests,pts:S.admin?(S.ptsBak||0):S.pts,own:S.own,am:S.am,cur:S.cur,best:Math.max(S.best||0,S.wave)}))}catch(e){}}
 addEventListener('beforeunload',save);
 // scene
 const coarse=matchMedia('(pointer:coarse)').matches;const R=new THREE.WebGLRenderer({antialias:!coarse,powerPreference:'high-performance'});R.setSize(innerWidth,innerHeight);R.setPixelRatio(coarse?1:Math.min(devicePixelRatio,1.25));document.body.prepend(R.domElement);
@@ -134,8 +134,7 @@ const obs=[];
 for(let i=0;i<55;i++){const a=Math.random()*6.28,d=12+Math.random()*50,x=Math.cos(a)*d,z=Math.sin(a)*d;
 const t=new THREE.Group(),tr=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,5+Math.random()*3,7),new THREE.MeshLambertMaterial({color:0x2b1f16}));tr.position.y=3;t.add(tr);
 const cn=new THREE.Mesh(new THREE.ConeGeometry(1.6,4,8),new THREE.MeshLambertMaterial({color:0x0f2114}));cn.position.y=6;t.add(cn);t.position.set(x,0,z);sc.add(t);obs.push({x,z,r:.5})}
-for(let i=0;i<10;i++){const a=Math.random()*6.28,d=8+Math.random()*30,x=Math.cos(a)*d,z=Math.sin(a)*d;
-const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.2),new THREE.MeshLambertMaterial({color:0x4a3a26}));b.position.set(x,.6,z);b.rotation.y=Math.random();sc.add(b);obs.push({x,z,r:.9})}
+
 // weapon model
 const wg=new THREE.Group();cam.add(wg);let wm=null;
 function mkMini(g){const st=new THREE.MeshStandardMaterial({color:0x2b2d31,metalness:.9,roughness:.35}),dk=new THREE.MeshStandardMaterial({color:0x141416,metalness:.7,roughness:.5}),br=new THREE.MeshStandardMaterial({color:0xc9a227,metalness:.8,roughness:.3}),sk=new THREE.MeshStandardMaterial({color:0x8a6a55,roughness:.9});
@@ -215,18 +214,18 @@ addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=inne
 function eq(i){if(S.own[i]&&i!=S.cur){S.cur=i;S.rl=0;buildW()}}
 function reload(){const a=S.am[S.cur],w=WP[S.cur];if(S.rl||a.m>=w.mag||a.r<=0)return;S.rl=w.rl}
 const rc=new THREE.Raycaster();
-function fire(){const w=WP[S.cur],a=S.am[S.cur];if(S.rl||S.cd>0)return;if(wm.userData.spin&&wm.userData.spin.v<18)return;if(S.admin&&a.m<=0)a.m=w.mag;if(a.m<=0){reload();return}
-if(!w.melee&&!S.admin)a.m--;S.run.s[S.cur]=(S.run.s[S.cur]||0)+1;S.cd=w.r;S.kick=.08+w.l*.06;pit+=.004*w.l*3;if(w.melee){snd(500,.12,.35);S.sw=1}else{mf.intensity=3;snd(w.l>.6?900:1800,.25,.6)}
-if(w.flare){shootFlare(w);if(a.m<=0)reload();return}for(let p=0;p<w.pel;p++){rc.setFromCamera({x:(Math.random()-.5)*w.sp*4*(1-.6*adsK),y:(Math.random()-.5)*w.sp*4*(1-.6*adsK)},cam);rc.far=w.melee?w.range:120;
+function fire(){const w=WP[S.cur],a=S.am[S.cur];if(S.rl||S.cd>0)return;if(S.dur[S.cur]<=0&&!S.admin){msg('🔧 Gun broken — switch weapons or repair it in the Armory');S.cd=1;return}if(wm.userData.spin&&wm.userData.spin.v<18)return;if(S.admin&&a.m<=0)a.m=w.mag;if(a.m<=0){reload();return}
+if(!w.melee&&!S.admin)a.m--;S.run.s[S.cur]=(S.run.s[S.cur]||0)+1;S.cd=w.r;S.dur[S.cur]=Math.max(0,S.dur[S.cur]-wear(w));S.kick=.08+w.l*.06;pit+=.004*w.l*3;if(w.melee){snd(500,.12,.35);S.sw=1}else{mf.intensity=3;snd(w.l>.6?900:1800,.25,.6)}
+if(w.flare){shootFlare(w);if(a.m<=0)reload();return}for(let p=0;p<w.pel;p++){rc.setFromCamera({x:(Math.random()-.5)*w.sp*4*(1-.6*adsK)*(S.admin||S.dur[S.cur]>=30?1:2),y:(Math.random()-.5)*w.sp*4*(1-.6*adsK)*(S.admin||S.dur[S.cur]>=30?1:2)},cam);rc.far=w.melee?w.range:120;
 const h=rc.intersectObjects(zm,false)[0];if(S.pvp&&NET.on){const q=rc.intersectObjects(pmeshes(),false)[0];if(q&&(!h||q.distance<h.distance)){pvpHit(q,w);continue}}if(h){const z=h.object.userData.z,hs=!!h.object.userData.head,u=z.userData;if(u.dead)continue;if(hs){const cr=$('cross');cr.style.borderColor='#ff3030';setTimeout(()=>cr.style.borderColor='',140)}const dm=w.d*(hs?2.5:1);blood(h.point,hs?8:4);if(NET.on&&!NET.host){const o=NET.dm[u.id]||[0,0];NET.dm[u.id]=[Math.round(o[0]+dm),(o[1]||hs)?1:0]}else{u.hp-=dm;u.pd=.15;if(u.hp<=0)killZ(z,hs)}}}
 if(a.m<=0)reload()}
 // game flow
-function startWave(){if(NET.on&&!NET.host)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}S.wave++;if(S.wave==1)S.run={e:0,k:0,s:{}};S.tanks=S.wave%5?0:Math.min(1+Math.floor(S.wave/25),5);S.queue=Math.round((6+S.wave*3)*(1+.7*others().length))+S.tanks;S.sp=0;S.state='play';$('ov').style.display='none';buildW();msg('WAVE '+S.wave+(S.tanks?' — TANK ZOMBIE!':''));try{R.domElement.requestPointerLock()}catch(e){}}
+function startWave(){if(NET.on&&!NET.host)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}S.wave++;if(S.wave==1)S.run={e:0,k:0,s:{}};S.tanks=S.wave%5?0:Math.min(1+Math.floor(S.wave/25),5);S.queue=Math.round((6+S.wave*3)*(1+.7*others().length))+S.tanks;S.sp=0;S.state='play';$('ov').style.display='none';buildW();msg('WAVE '+S.wave+(S.tanks?' — TANK ZOMBIE!':''));spawnCrates();try{R.domElement.requestPointerLock()}catch(e){}}
 function msg(t){$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',2200)}
 function shop(title){if(BANS[MYID]){banScreen();return}if(S.admin)S.pts=1e9;save();S.state='shop';md=0;try{document.exitPointerLock()}catch(e){}const o=$('ov');o.style.display='flex';
 let h=`<h1>DEAD HOUR</h1><div style="font-size:22px;margin-bottom:8px">${title}</div><div style="color:#e6c34a;font-size:24px;margin-bottom:8px">🪙 Coins: ${S.admin?'∞':S.pts}</div>`;
-h+=mpPanel();ORD.forEach(i=>{const w=WP[i],own=S.own[i],a=S.am[i];h+=`<div class="row"><span><b>${w.n}</b><br><small>DMG ${w.d}${w.pel>1?'x'+w.pel:''} · ${w.melee?'Melee · range '+w.range+'m':'Mag '+w.mag} · ${own&&!w.melee?`Ammo ${a.m}/${a.r}`:''}</small></span>`+
-(own?`<span><button onclick="ammo(${i})" ${S.pts<150||a.r>=w.res*2?'disabled':''}>${w.melee?'No ammo needed':'Ammo +'+w.res+' (150)'}</button> <button onclick="eqs(${i})" ${S.cur==i?'disabled':''}>${S.cur==i?'Equipped':'Equip'}</button></span>`:`<button onclick="buy(${i})" ${S.pts<w.p?'disabled':''}>Buy (${w.p})</button>`)+'</div>'});
+h+=mpPanel();ORD.forEach(i=>{const w=WP[i],own=S.own[i],a=S.am[i];h+=`<div class="row"><span><b>${w.n}</b><br><small>DMG ${w.d}${w.pel>1?'x'+w.pel:''} · ${w.melee?'Melee · range '+w.range+'m':'Mag '+w.mag} · ${own&&!w.melee?`Ammo ${a.m}/${a.r}`:''}${own?' · 🔧 '+(S.admin?'∞':Math.round(S.dur[i])+'%'):''}</small></span>`+
+(own?`<span><button onclick="ammo(${i})" ${S.pts<150||a.r>=w.res*2?'disabled':''}>${w.melee?'No ammo needed':'Ammo +'+w.res+' (150)'}</button> <button onclick="eqs(${i})" ${S.cur==i?'disabled':''}>${S.cur==i?'Equipped':'Equip'}</button>${!S.admin&&S.dur[i]<99.5?` <button onclick="repair(${i})" ${S.pts<repCost(i)?'disabled':''}>🔧 ${repCost(i)}</button>`:''}</span>`:`<button onclick="buy(${i})" ${S.pts<w.p?'disabled':''}>Buy (${w.p})</button>`)+'</div>'});
 h+=extraRows();h+=`<div class="row"><span><b>Full Heal</b><br><small>Health ${Math.round(S.hp)}/100</small></span><button onclick="heal()" ${S.pts<300||S.hp>=100?'disabled':''}>Heal (300)</button></div>`;
 h+=`${NET.on&&!NET.host?'<div style="margin-top:14px;font-size:20px">Waiting for the host to start…</div>':'<button class="big" onclick="startWave()">'+(S.wave?'Start Wave '+(S.wave+1):(NET.on?'Start Co-op Game':'Begin — Wave 1'))+'</button>'}<small style="margin-top:10px">WASD move · Shift sprint · Mouse aim/shoot (hold to auto) · R reload · 1-9,0 pick guns · Arrow keys or mouse wheel cycle through ALL your guns · PvP toggle on the home screen · Headshots 2.5x · Touch: left stick moves, drag right side to aim, FIRE button · AIM button zooms (PC: hold right mouse)</small><small style="margin:14px 0;cursor:pointer;text-decoration:underline" onclick="ownerLogin()">Owner</small>${adminArea()}`;o.innerHTML=h}
 window.buy=i=>{if(S.pts>=WP[i].p){S.pts-=WP[i].p;S.own[i]=1;S.cur=i;shop('Armory')}};
@@ -258,9 +257,14 @@ for(const z of Z.slice()){const u=z.userData;if(u.dead)continue;if(Math.hypot(z.
 const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p.x,1.2,p.z),new THREE.Vector3(z.position.x,1.3,z.position.z)]),new THREE.LineBasicMaterial({color:0xbfe3ff,transparent:true}));sc.add(ln);fx.push({m:ln,t:0});
 blood(new THREE.Vector3(z.position.x,1.2,z.position.z),6);
 const bd=u.tank?400:9999;if(NET.on&&!NET.host){const o=NET.dm[u.id]||[0,0];NET.dm[u.id]=[o[0]+bd,o[1]]}else{u.hp-=bd;if(u.hp<=0)killZ(z,0)}}}
+const wear=w=>S.admin?0:w.melee?(w.r<.2?.08:.35):Math.min(1.5,.1+w.d*w.pel*.0006);
+const repCost=i=>Math.max(20,Math.round(WP[i].p*.1*(100-S.dur[i])/100));
+const repAllCost=()=>{let c=0;for(let i=0;i<WP.length;i++)if(!S.admin&&S.own[i]&&S.dur[i]<99.5)c+=repCost(i);return c};
+window.repair=i=>{const c=repCost(i);if(S.pts>=c){S.pts-=c;S.dur[i]=100;shop('🔧 Repaired '+WP[i].n)}};
+window.repairAll=()=>{const c=repAllCost();if(c>0&&S.pts>=c){S.pts-=c;for(let i=0;i<WP.length;i++)if(S.own[i])S.dur[i]=100;shop('🔧 All your guns are repaired')}};
 function useMed(){if(S.state!='play'||S.med<1||S.hp>=100||S.mc>0)return;S.med--;S.mc=.8;S.hp=Math.min(100,S.hp+50);snd(300,.2,.4);msg('🩹 +50 health')}
 window.buyMed=()=>{if(S.pts>=300){S.pts-=300;S.med++;shop('Armory')}};
-function extraRows(){return `<div class="row"><span><b>🩹 Med Kit</b><br><small>Heals 50 HP during a wave · Owned: ${S.med} · press H</small></span><button onclick="buyMed()" ${S.pts<300?'disabled':''}>Buy (300)</button></div>`+`<div class="row"><span><b>⚡ Electric Blast</b><br><small>Kills every zombie within ${R_B}m · Owned: ${S.blast} · press E</small></span><button onclick="buyBlast()" ${S.pts<1000?'disabled':''}>Buy (1000)</button></div><div class="row"><span><b>🎁 Chest</b><br><small>XP ${S.xp}/100 · Chests: ${S.chests}</small></span><button onclick="openChest()" ${S.chests<1?'disabled':''}>Open</button></div>`}
+function extraRows(){return `<div class="row"><span><b>🔧 Repair all guns</b><br><small>Guns wear out as you use them. Below 30% they get inaccurate, at 0% they break.</small></span><button onclick="repairAll()" ${repAllCost()<1||S.pts<repAllCost()?'disabled':''}>${repAllCost()<1?'All good':'Repair ('+repAllCost()+')'}</button></div>`+`<div class="row"><span><b>🩹 Med Kit</b><br><small>Heals 50 HP during a wave · Owned: ${S.med} · press H</small></span><button onclick="buyMed()" ${S.pts<300?'disabled':''}>Buy (300)</button></div>`+`<div class="row"><span><b>⚡ Electric Blast</b><br><small>Kills every zombie within ${R_B}m · Owned: ${S.blast} · press E</small></span><button onclick="buyBlast()" ${S.pts<1000?'disabled':''}>Buy (1000)</button></div><div class="row"><span><b>🎁 Chest</b><br><small>XP ${S.xp}/100 · Chests: ${S.chests}</small></span><button onclick="openChest()" ${S.chests<1?'disabled':''}>Open</button></div>`}
 window.buyBlast=()=>{if(S.pts>=1000){S.pts-=1000;S.blast++;shop('Armory')}};
 window.openChest=()=>{if(S.chests<1)return;S.chests--;const r=Math.random(),un=S.own.map((o,i)=>o?-1:i).filter(i=>i>=0);let m;
 if(r<.08&&un.length){const i=un[Math.random()*un.length|0];S.own[i]=1;m='a '+WP[i].n+'!'}
@@ -368,7 +372,7 @@ if(!h){NET.nh+=dt;if(NET.nh>5)mpLeave('No host found for that code (or the host 
 const pr=h.presence;if(pr.bn&&pr.bn.includes(MYID)){mpLeave('You were banned by the host.');return}NET.q=pr.q||0;S.pvp=pr.pvp?1:0;S.tmode=pr.tmo?1:0;{const k=JSON.stringify([pr.tm||{},pr.tmo||0]);if(k!==NET.tmk){NET.tmk=k;if(S.state=='shop')shop('Armory')}}
 if(pr.ph=='over'&&S.state!='dead'){over();return}
 if(pr.ph=='shop'&&(S.state=='play'||S.state=='spec')){S.hp=S.hp<=0?50:Math.min(100,S.hp+20);shop('Wave '+pr.wv+' survived!')}
-else if(pr.ph=='play'&&S.state=='shop'){S.wave=pr.wv;if(S.wave==1)S.run={e:0,k:0,s:{}};if(S.hp<=0)S.hp=50;S.state='play';$('ov').style.display='none';buildW();msg('WAVE '+S.wave+(S.wave%5==0?' — TANK ZOMBIE!':''))}
+else if(pr.ph=='play'&&S.state=='shop'){S.wave=pr.wv;if(S.wave==1)S.run={e:0,k:0,s:{}};if(S.hp<=0)S.hp=50;S.state='play';$('ov').style.display='none';buildW();msg('WAVE '+S.wave+(S.wave%5==0?' — TANK ZOMBIE!':''));spawnCrates()}
 if(h.updatedAt===NET.hu)return;NET.hu=h.updatedAt;
 const Zs=pr.Z||[],seen={};
 for(let i=0;i<Zs.length;i+=5){const id=Math.abs(Zs[i]),tk=Zs[i]<0;seen[id]=1;let z=NET.zmap[id];if(!z){z=mkZ();if(tk)mkTank(z);Object.assign(z.userData,{id,spd:1.5,dead:0,t:0,atk:0,pd:0});z.position.set(Zs[i+1]/10,0,Zs[i+2]/10);sc.add(z);Z.push(z);mkBar(z);z.traverse(o=>{if(o.isMesh)zm.push(o)});NET.zmap[id]=z}
@@ -389,7 +393,7 @@ mc.fillStyle='rgba(10,18,12,.88)';mc.fillRect(0,0,sz,sz);const dot=(x,z,r,col)=>
 {const q=P(0,0);mc.strokeStyle='#a33';mc.lineWidth=2;mc.beginPath();mc.arc(q[0],q[1],70*k,0,6.283);mc.stroke()}
 for(const o of obs)dot(o.x,o.z,o.r>.7?3:2,o.r>.7?'#a8823f':'#2f7a40');
 for(const z of Z)if(!z.userData.dead)dot(z.position.x,z.position.z,3,'#ff3b30');
-for(const p of others()){const pr=p.presence;if(pr.x==null||pr.d)continue;if(S.tmode&&teamOf(p.peer)!==myTeam())continue;dot(pr.x,pr.z,4,S.tmode?hex(TC[teamOf(p.peer)]):'#4aa3ff')}
+for(const p of others()){const pr=p.presence;if(pr.x==null||pr.d)continue;if(S.tmode&&teamOf(p.peer)!==myTeam())continue;dot(pr.x,pr.z,4,S.tmode?hex(TC[teamOf(p.peer)]):'#4aa3ff')}for(const c of AC)dot(c.x,c.z,4,'#ffd23f');
 mc.fillStyle=(NET.on&&S.tmode)?hex(TC[myTeam()]):'#fff';mc.beginPath();mc.moveTo(h,h-7);mc.lineTo(h-5,h+5);mc.lineTo(h+5,h+5);mc.fill()}
 function groan(z,k){if(!ac||ac.state!='running')return;const now=ac.currentTime;if(now-lastG<.25)return;const dx=z.position.x-cam.position.x,dz=z.position.z-cam.position.z,d=Math.hypot(dx,dz);if(d>32)return;lastG=now;
 try{const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),f=ac.createBiquadFilter(),g=ac.createGain(),b=(50+Math.random()*40)*(k==1?1.8:k==2?.8:1),dur=k==1?.35:k==2?1.3:1+Math.random()*1.2,v=1.6/(1+d/4);
@@ -418,6 +422,12 @@ if(e.state==0){const k=Math.min(1,e.t/e.dur);e.m.position.lerpVectors(e.from,e.t
 else{e.L.intensity=2.4+Math.sin(T*35)*.6;e.L.position.copy(e.m.position);e.L.position.y+=.6;e.tk+=dt;
 if(e.tk>=.5){e.tk=0;for(const z of Z.slice())if(!z.userData.dead&&Math.hypot(z.position.x-e.m.position.x,z.position.z-e.m.position.z)<4.5)hurtZ(z,7)}
 if(e.t>e.life){rmFlare(e);FZ.splice(i,1)}}}}
+// ammo crates: 2 appear on every 5th wave (same spots for everyone), walk up to one to restock your guns
+const AC=[];
+const sr=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+function spawnCrates(){for(const c of AC)sc.remove(c.m);AC.length=0;if(S.wave%5)return;
+for(let i=0;i<2;i++){const a=sr(S.wave*13+i*7)*6.283,d=8+sr(S.wave*31+i*3)*14,g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.6),new THREE.MeshLambertMaterial({color:0x4b5a2a})));const st=new THREE.Mesh(new THREE.BoxGeometry(.92,.12,.62),new THREE.MeshBasicMaterial({color:0xffd23f}));st.position.y=.12;g.add(st);g.position.set(Math.cos(a)*d,.35,Math.sin(a)*d);sc.add(g);AC.push({m:g,x:g.position.x,z:g.position.z})}
+setTimeout(()=>msg('📦 2 ammo crates dropped nearby!'),2300)}
 let adsK=0,_ak=-1,_aw=-1;
 // loop
 const clk=new THREE.Clock();let tcv=0;
@@ -430,6 +440,8 @@ cam.rotation.set(pit,yaw,0);
 S.cd-=dt;S.bc-=dt;S.mc-=dt;if(S.rl>0){S.rl-=dt;wm.rotation.x=.6;if(S.rl<=0){const a=S.am[S.cur],w=WP[S.cur],n=Math.min(w.mag-a.m,a.r);a.m+=n;a.r-=n;S.rl=0;wm.rotation.x=0}}
 if(md&&(WP[S.cur].auto||!S.held)){fire();S.held=1}if(!md)S.held=0;
 S.kick*=.85;S.sw=(S.sw||0)*.82;if(wm&&WP[S.cur].melee)wm.rotation.x=-1.2*S.sw;wg.position.z=S.kick;mf.intensity*=.5;if(wm&&wm.userData.spin){const sp=wm.userData.spin;sp.v=Math.max(0,Math.min(30,sp.v+((md&&!S.rl)?60:-25)*dt));sp.g.rotation.z+=sp.v*dt}}
+for(const c of AC)c.m.rotation.y+=dt*.5;
+if(pl)for(let i=AC.length-1;i>=0;i--){const c=AC[i];if(Math.hypot(cam.position.x-c.x,cam.position.z-c.z)<2.2){sc.remove(c.m);AC.splice(i,1);for(let j=0;j<WP.length;j++)if(S.own[j]&&!WP[j].melee)S.am[j].r=Math.min(S.am[j].r+Math.ceil(WP[j].res*.6),WP[j].res*2);msg('📦 Ammo restocked!');snd(900,.1,.3)}}
 {if(!pl)S.ads=0;adsK+=((pl&&S.ads?1:0)-adsK)*Math.min(1,dt*12);if(Math.abs(adsK-_ak)>.002||_aw!==S.cur){_ak=adsK;_aw=S.cur;const w=WP[S.cur],zz=w.melee?1:(w.d>=90&&w.sp<=.004)?3.2:1.5;cam.fov=72/(1+(zz-1)*adsK);cam.updateProjectionMatrix();wg.position.x=-.22*adsK;wg.position.y=.04*adsK;$('cross').style.transform=`scale(${1-.4*adsK})`;const sc2=zz>2&&adsK>.85;$('scope').style.display=sc2?'block':'none';if(wm)wm.visible=!sc2;$('ba').style.background=S.ads?'#2e7dd7cc':''}}
 if(NET.on){NET.t+=dt;if(NET.t>.1){NET.t=0;netTick()}if(NET.on&&g)guestSync(dt);if(NET.on)syncPlayers(dt)}
 if(sim&&NET.on!==undefined){
@@ -449,7 +461,7 @@ for(let i=parts.length-1;i>=0;i--){const p=parts[i],u=p.userData;u.t-=dt;u.v.y-=
 el.intensity*=.88;for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.ring){const k=Math.min(1,f.t/.45);f.m.scale.setScalar(1+k*(R_B-1));f.m.material.opacity=.4*(1-k)}else f.m.material.opacity=Math.max(0,1-f.t/.25);if(f.t>(f.ring?.45:.25)){sc.remove(f.m);f.m.geometry.dispose();fx.splice(i,1)}}
 updFlares(dt,T);
 const tv=TD&&sim;if(tv!==tcv){tcv=tv;$('tc').style.display=tv?'block':'none'}
-const w=WP[S.cur],a=S.am[S.cur];$('hp').textContent=(NET.on&&S.tmode?TN[myTeam()]+' team · ':'')+'HEALTH '+Math.ceil(S.hp);$('hp').style.color=NET.on&&S.tmode?hex(TC[myTeam()]):'';$('xp').textContent=`⚡ Blasts ${S.blast} (E)   ·   XP ${S.xp}/100   ·   🎁 Chests ${S.chests}   ·   🩹 Med ${S.med} (H)`;$('pts').textContent='🪙 COINS '+(S.admin?'∞':S.pts);$('wv').textContent='WAVE '+S.wave+'  ·  Zombies left: '+(g?NET.q:Z.length+S.queue)+(NET.on?'  ·  Room '+NET.code+' ('+(others().length+1)+' players)':'');$('am').textContent=S.state=='spec'?'DOWN — spectating':S.rl?'RELOADING…':`${w.n}  ${w.melee?'MELEE':S.admin?'∞':a.m+' / '+a.r}`;
+const w=WP[S.cur],a=S.am[S.cur];$('hp').textContent=(NET.on&&S.tmode?TN[myTeam()]+' team · ':'')+'HEALTH '+Math.ceil(S.hp);$('hp').style.color=NET.on&&S.tmode?hex(TC[myTeam()]):'';$('xp').textContent=`⚡ Blasts ${S.blast} (E)   ·   XP ${S.xp}/100   ·   🎁 Chests ${S.chests}   ·   🩹 Med ${S.med} (H)`;$('pts').textContent='🪙 COINS '+(S.admin?'∞':S.pts);$('wv').textContent='WAVE '+S.wave+'  ·  Zombies left: '+(g?NET.q:Z.length+S.queue)+(NET.on?'  ·  Room '+NET.code+' ('+(others().length+1)+' players)':'');$('am').textContent=S.state=='spec'?'DOWN — spectating':S.rl?'RELOADING…':`${w.n}  ${w.melee?'MELEE':S.admin?'∞':a.m+' / '+a.r}  🔧 ${S.admin?'∞':S.dur[S.cur]<=0?'BROKEN':Math.round(S.dur[S.cur])+'%'}`;
 mm.style.display=sim?'block':'none';if(sim&&FR%3==0)drawMap();
 R.render(sc,cam)}
 {const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');for(const id of['hp','xp','pts','wv','am']){const e=$(id);let v=null;Object.defineProperty(e,'textContent',{set(x){x=String(x);if(x!==v){v=x;d.set.call(e,x)}},get(){return v||''}})}}
