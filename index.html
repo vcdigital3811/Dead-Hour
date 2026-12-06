@@ -220,7 +220,7 @@ if(w.flare){shootFlare(w);if(a.m<=0)reload();return}for(let p=0;p<w.pel;p++){rc.
 const h=rc.intersectObjects(zm,false)[0];if(S.pvp&&NET.on){const q=rc.intersectObjects(pmeshes(),false)[0];if(q&&(!h||q.distance<h.distance)){pvpHit(q,w);continue}}if(h){const z=h.object.userData.z,hs=!!h.object.userData.head,u=z.userData;if(u.dead)continue;if(hs){const cr=$('cross');cr.style.borderColor='#ff3030';setTimeout(()=>cr.style.borderColor='',140)}const dm=w.d*(hs?2.5:1);blood(h.point,hs?8:4);if(NET.on&&!NET.host){const o=NET.dm[u.id]||[0,0];NET.dm[u.id]=[Math.round(o[0]+dm),(o[1]||hs)?1:0]}else{u.hp-=dm;u.pd=.15;if(u.hp<=0)killZ(z,hs)}}}
 if(a.m<=0)reload()}
 // game flow
-function startWave(){if(NET.on&&!NET.host)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}S.wave++;if(S.wave==1)S.run={e:0,k:0,s:{}};S.tanks=S.wave%5?0:Math.min(1+Math.floor(S.wave/25),5);S.queue=Math.round((6+S.wave*3)*(1+.7*others().length))+S.tanks;S.sp=0;S.state='play';$('ov').style.display='none';buildW();msg('WAVE '+S.wave+(S.tanks?' — TANK ZOMBIE!':''));spawnCrates();try{R.domElement.requestPointerLock()}catch(e){}}
+function startWave(){if(NET.on&&!NET.host)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}S.wave++;if(S.wave==1)S.run={e:0,k:0,s:{}};S.tanks=S.wave%5?0:S.wave/5;S.queue=Math.round((6+S.wave*3)*(1+.7*others().length))+S.tanks;S.sp=0;S.state='play';$('ov').style.display='none';buildW();msg('WAVE '+S.wave+(S.tanks?' — TANK ZOMBIE!':''));spawnCrates();try{R.domElement.requestPointerLock()}catch(e){}}
 function msg(t){$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',2200)}
 function shop(title){if(BANS[MYID]){banScreen();return}if(S.scKeep)S.scKeep=0;else S.sc=-1;if(S.admin)S.pts=1e9;save();S.state='shop';md=0;try{document.exitPointerLock()}catch(e){}const o=$('ov');o.style.display='flex';
 let h=`<h1>DEAD HOUR</h1><div style="font-size:22px;margin-bottom:8px">${title}</div><div style="color:#e6c34a;font-size:24px;margin-bottom:8px">🪙 Coins: ${S.admin?'∞':S.pts}</div>`;
@@ -306,7 +306,7 @@ window.setTeam=(id,i)=>{if(!NET.host)return;NET.tm[id]=i;shop('Armory');netTick(
 let MYID='';try{MYID=localStorage.getItem('dh_uid')||'';if(!MYID){MYID=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('dh_uid',MYID)}}catch(e){MYID=Math.random().toString(36).slice(2,14)}
 // Owner permanent bans: edit BANNED here and/or bans.json next to this file ({"playerId":"name"})
 const BANNED={};
-const ADMIN_PASS='changeme';
+const ADMIN_PASS='Vivaanc235_bear60';
 const BANS=Object.assign({},BANNED);
 function banScreen(){S.state='banned';md=0;try{document.exitPointerLock()}catch(e){}const o=$('ov');o.style.display='flex';o.innerHTML='<h1>BANNED</h1><div style="font-size:22px;max-width:520px;text-align:center">You have been permanently banned from this game by its creator.</div>'}
 try{fetch('bans.json?'+Date.now()).then(r=>r.ok?r.json():{}).then(j=>{if(Array.isArray(j))j=Object.fromEntries(j.map(u=>[u,'']));for(const k in j)BANS[k]=String(j[k]||'');if(BANS[MYID])banScreen()}).catch(()=>{})}catch(e){}
@@ -397,7 +397,7 @@ mc.fillStyle='rgba(10,18,12,.88)';mc.fillRect(0,0,sz,sz);const dot=(x,z,r,col)=>
 {const q=P(0,0);mc.strokeStyle='#a33';mc.lineWidth=2;mc.beginPath();mc.arc(q[0],q[1],70*k,0,6.283);mc.stroke()}
 for(const o of obs)dot(o.x,o.z,o.r>.7?3:2,o.r>.7?'#a8823f':'#2f7a40');
 for(const z of Z)if(!z.userData.dead)dot(z.position.x,z.position.z,3,'#ff3b30');
-for(const p of others()){const pr=p.presence;if(pr.x==null||pr.d)continue;if(S.tmode&&teamOf(p.peer)!==myTeam())continue;dot(pr.x,pr.z,4,S.tmode?hex(TC[teamOf(p.peer)]):'#4aa3ff')}for(const c of AC)dot(c.x,c.z,4,'#ffd23f');
+for(const p of others()){const pr=p.presence;if(pr.x==null||pr.d)continue;if(S.tmode&&teamOf(p.peer)!==myTeam())continue;dot(pr.x,pr.z,4,S.tmode?hex(TC[teamOf(p.peer)]):'#4aa3ff')}for(const c of AC)dot(c.x,c.z,4,c.full?'#ffd23f':'#666');
 mc.fillStyle=(NET.on&&S.tmode)?hex(TC[myTeam()]):'#fff';mc.beginPath();mc.moveTo(h,h-7);mc.lineTo(h-5,h+5);mc.lineTo(h+5,h+5);mc.fill()}
 function groan(z,k){if(!ac||ac.state!='running')return;const now=ac.currentTime;if(now-lastG<.25)return;const dx=z.position.x-cam.position.x,dz=z.position.z-cam.position.z,d=Math.hypot(dx,dz);if(d>32)return;lastG=now;
 try{const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),f=ac.createBiquadFilter(),g=ac.createGain(),b=(50+Math.random()*40)*(k==1?1.8:k==2?.8:1),dur=k==1?.35:k==2?1.3:1+Math.random()*1.2,v=1.6/(1+d/4);
@@ -429,9 +429,9 @@ if(e.t>e.life){rmFlare(e);FZ.splice(i,1)}}}}
 // ammo crates: 2 appear on every 5th wave (same spots for everyone), walk up to one to restock your guns
 const AC=[];
 const sr=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
-function spawnCrates(){for(const c of AC)sc.remove(c.m);AC.length=0;if(S.wave%5)return;
-for(let i=0;i<2;i++){const a=sr(S.wave*13+i*7)*6.283,d=8+sr(S.wave*31+i*3)*14,g=new THREE.Group();g.add(new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.6),new THREE.MeshLambertMaterial({color:0x4b5a2a})));const st=new THREE.Mesh(new THREE.BoxGeometry(.92,.12,.62),new THREE.MeshBasicMaterial({color:0xffd23f}));st.position.y=.12;g.add(st);g.position.set(Math.cos(a)*d,.35,Math.sin(a)*d);sc.add(g);AC.push({m:g,x:g.position.x,z:g.position.z})}
-setTimeout(()=>msg('📦 2 ammo crates dropped nearby!'),2300)}
+function setCrate(c,f){c.full=f;c.mat.color.setHex(f?0x4b5a2a:0x3a3a3a);c.st.material.color.setHex(f?0xffd23f:0x555555)}
+function spawnCrates(){if(!AC.length)for(let i=0;i<2;i++){const a=sr(7+i*5)*6.283,d=10+sr(31+i*3)*12,g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:0x4b5a2a});g.add(new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.6),mat));const st=new THREE.Mesh(new THREE.BoxGeometry(.92,.12,.62),new THREE.MeshBasicMaterial({color:0xffd23f}));st.position.y=.12;g.add(st);g.position.set(Math.cos(a)*d,.35,Math.sin(a)*d);sc.add(g);AC.push({m:g,x:g.position.x,z:g.position.z,mat,st,full:true})}
+if((S.wave-1)%5==0){for(const c of AC)setCrate(c,true);setTimeout(()=>msg('📦 2 ammo crates restocked — grab ammo!'),2300)}}
 let adsK=0,_ak=-1,_aw=-1;
 // loop
 const clk=new THREE.Clock();let tcv=0;
@@ -442,10 +442,10 @@ for(const o of obs){const dx=cam.position.x-o.x,dz=cam.position.z-o.z,d=Math.hyp
 const pd=Math.hypot(cam.position.x,cam.position.z);if(pd>70){cam.position.x*=70/pd;cam.position.z*=70/pd}
 cam.rotation.set(pit,yaw,0);
 S.cd-=dt;S.bc-=dt;S.mc-=dt;for(const k in S.acd)S.acd[k]-=dt;if(S.rl>0){S.rl-=dt;wm.rotation.x=.6;if(S.rl<=0){const a=S.am[S.cur],w=WP[S.cur],n=Math.min(w.mag-a.m,a.r);a.m+=n;a.r-=n;S.rl=0;wm.rotation.x=0}}
-if(md&&S.all&&S.admin){fireAll();S.held=1}else if(md&&(WP[S.cur].auto||!S.held)){fire();S.held=1}if(!md)S.held=0;
+if(md&&S.all&&S.){fireAll();S.held=1}else if(md&&(WP[S.cur].auto||!S.held)){fire();S.held=1}if(!md)S.held=0;
 S.kick*=.85;S.sw=(S.sw||0)*.82;if(wm&&WP[S.cur].melee)wm.rotation.x=-1.2*S.sw;wg.position.z=S.kick;mf.intensity*=.5;if(wm&&wm.userData.spin){const sp=wm.userData.spin;sp.v=Math.max(0,Math.min(30,sp.v+((md&&!S.rl)?60:-25)*dt));sp.g.rotation.z+=sp.v*dt}}
 for(const c of AC)c.m.rotation.y+=dt*.5;
-if(pl)for(let i=AC.length-1;i>=0;i--){const c=AC[i];if(Math.hypot(cam.position.x-c.x,cam.position.z-c.z)<2.2){sc.remove(c.m);AC.splice(i,1);for(let j=0;j<WP.length;j++)if(S.own[j]&&!WP[j].melee)S.am[j].r=Math.min(S.am[j].r+Math.ceil(WP[j].res*.6),WP[j].res*2);msg('📦 Ammo restocked!');snd(900,.1,.3)}}
+if(pl)for(let i=AC.length-1;i>=0;i--){const c=AC[i];if(c.full&&Math.hypot(cam.position.x-c.x,cam.position.z-c.z)<2.2){setCrate(c,false);for(let j=0;j<WP.length;j++)if(S.own[j]&&!WP[j].melee)S.am[j].r=Math.min(S.am[j].r+Math.ceil(WP[j].res*.6),WP[j].res*2);msg('📦 Ammo restocked!');snd(900,.1,.3)}}
 {if(!pl)S.ads=0;adsK+=((pl&&S.ads?1:0)-adsK)*Math.min(1,dt*12);if(Math.abs(adsK-_ak)>.002||_aw!==S.cur){_ak=adsK;_aw=S.cur;const w=WP[S.cur],zz=w.melee?1:(w.d>=90&&w.sp<=.004)?3.2:1.5;cam.fov=72/(1+(zz-1)*adsK);cam.updateProjectionMatrix();wg.position.x=-.22*adsK;wg.position.y=.04*adsK;$('cross').style.transform=`scale(${1-.4*adsK})`;const sc2=zz>2&&adsK>.85;$('scope').style.display=sc2?'block':'none';if(wm)wm.visible=!sc2;$('ba').style.background=S.ads?'#2e7dd7cc':''}}
 if(NET.on){NET.t+=dt;if(NET.t>.1){NET.t=0;netTick()}if(NET.on&&g)guestSync(dt);if(NET.on)syncPlayers(dt)}
 if(sim&&NET.on!==undefined){
@@ -465,7 +465,7 @@ for(let i=parts.length-1;i>=0;i--){const p=parts[i],u=p.userData;u.t-=dt;u.v.y-=
 el.intensity*=.88;for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.ring){const k=Math.min(1,f.t/.45);f.m.scale.setScalar(1+k*(R_B-1));f.m.material.opacity=.4*(1-k)}else f.m.material.opacity=Math.max(0,1-f.t/.25);if(f.t>(f.ring?.45:.25)){sc.remove(f.m);f.m.geometry.dispose();fx.splice(i,1)}}
 updFlares(dt,T);
 const tv=TD&&sim;if(tv!==tcv){tcv=tv;$('tc').style.display=tv?'block':'none'}
-const w=WP[S.cur],a=S.am[S.cur];$('hp').textContent=(NET.on&&S.tmode?TN[myTeam()]+' team · ':'')+'HEALTH '+Math.ceil(S.hp);$('hp').style.color=NET.on&&S.tmode?hex(TC[myTeam()]):'';$('xp').textContent=`⚡ Blasts ${S.blast} (E)   ·   XP ${S.xp}/100   ·   🎁 Chests ${S.chests}   ·   🩹 Med ${S.med} (H)`;$('pts').textContent='🪙 COINS '+(S.admin?'∞':S.pts);$('wv').textContent='WAVE '+S.wave+'  ·  Zombies left: '+(g?NET.q:Z.length+S.queue)+(NET.on?'  ·  Room '+NET.code+' ('+(others().length+1)+' players)':'');$('am').textContent=S.state=='spec'?'DOWN — spectating':(S.all&&S.admin)?'⚡ ALL '+WP.length+' GUNS':S.rl?'RELOADING…':`${w.n}  ${w.melee?'MELEE':S.admin?'∞':a.m+' / '+a.r}  🔧 ${S.admin?'∞':S.dur[S.cur]<=0?'BROKEN':Math.round(S.dur[S.cur])+'%'}`;
+const w=WP[S.cur],a=S.am[S.cur];$('hp').textContent=(NET.on&&S.tmode?TN[myTeam()]+' team · ':'')+'HEALTH '+Math.ceil(S.hp);$('hp').style.color=NET.on&&S.tmode?hex(TC[myTeam()]):'';$('xp').textContent=`⚡ Blasts ${S.blast} (E)   ·   XP ${S.xp}/100   ·   🎁 Chests ${S.chests}   ·   🩹 Med ${S.med} (H)`;$('pts').textContent='🪙 COINS '+(S.?'∞':S.pts);$('wv').textContent='WAVE '+S.wave+'  ·  Zombies left: '+(g?NET.q:Z.length+S.queue)+(NET.on?'  ·  Room '+NET.code+' ('+(others().length+1)+' players)':'');$('am').textContent=S.state=='spec'?'DOWN — spectating':(S.all&&S.admin)?'⚡ ALL '+WP.length+' GUNS':S.rl?'RELOADING…':`${w.n}  ${w.melee?'MELEE':S.admin?'∞':a.m+' / '+a.r}  🔧 ${S.admin?'∞':S.dur[S.cur]<=0?'BROKEN':Math.round(S.dur[S.cur])+'%'}`;
 mm.style.display=sim?'block':'none';if(sim&&FR%3==0)drawMap();
 R.render(sc,cam)}
 {const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');for(const id of['hp','xp','pts','wv','am']){const e=$(id);let v=null;Object.defineProperty(e,'textContent',{set(x){x=String(x);if(x!==v){v=x;d.set.call(e,x)}},get(){return v||''}})}}
