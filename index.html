@@ -323,6 +323,9 @@ return `<div class="row"><span style="color:${hex(TC[t])}"><b>${nm}</b><br><smal
 window.setTeam=(id,i)=>{if(!NET.host)return;NET.tm[id]=i;shop('Armory');netTick()};
 let MYID='';try{MYID=localStorage.getItem('dh_uid')||'';if(!MYID){MYID=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('dh_uid',MYID)}}catch(e){MYID=Math.random().toString(36).slice(2,14)}
 // Owner permanent bans: edit BANNED here and/or bans.json next to this file ({"playerId":"name"})
+// Visitor counter (GoatCounter): put your site code here, e.g. 'deadhour' for deadhour.goatcounter.com. Leave '' to turn it off.
+const GOATCOUNTER_SITE='deadhour';
+if(/^[a-z0-9-]+$/i.test(GOATCOUNTER_SITE)){const g=document.createElement('script');g.async=true;g.dataset.goatcounter='https://'+GOATCOUNTER_SITE+'.goatcounter.com/count';g.src='https://gc.zgo.at/count.js';document.head.appendChild(g)}
 const BANNED={};
 const ADMIN_PASS='Vivaanc235_bear60';
 const BANS=Object.assign({},BANNED);
