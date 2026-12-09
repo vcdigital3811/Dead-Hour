@@ -7,7 +7,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;font-family:Consolas,monospace}
 #hud div{position:absolute;text-shadow:0 0 6px #000;font-size:20px}
-#hp{left:20px;bottom:20px}#pts{right:20px;top:16px;color:#e6c34a}#wv{left:20px;top:16px}#scope{display:none;inset:0;background:linear-gradient(#e33,#e33) center/1px 60vmin no-repeat,linear-gradient(#e33,#e33) center/60vmin 1px no-repeat,radial-gradient(circle at center,transparent 0,transparent 30vmin,#000 30.4vmin)}#xp{left:20px;top:46px;font-size:16px;color:#7fc4ff}#am{right:20px;bottom:20px}#msg{left:0;right:0;top:20%;text-align:center;font-size:34px;color:#c9c4b5}
+#hp{left:20px;bottom:20px}#pts{right:20px;top:16px;color:#e6c34a}#wv{left:20px;top:16px}#scope{display:none;inset:0;background:linear-gradient(#e33,#e33) center/1px 60vmin no-repeat,linear-gradient(#e33,#e33) center/60vmin 1px no-repeat,radial-gradient(circle at center,transparent 0,transparent 30vmin,#000 30.4vmin)}#sb{left:20px;top:76px;font-size:14px;line-height:1.4;white-space:pre;color:#e8e6df}#xp{left:20px;top:46px;font-size:16px;color:#7fc4ff}#am{right:20px;bottom:20px}#msg{left:0;right:0;top:20%;text-align:center;font-size:34px;color:#c9c4b5}
 #cross{left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #fff8;border-radius:50%;box-sizing:border-box}
 #dmg{inset:0;background:radial-gradient(transparent 40%,#8a0000);opacity:0;transition:opacity .3s}
 #ov{position:fixed;inset:0;background:var(--pn);display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;padding:16px;box-sizing:border-box}
@@ -36,7 +36,7 @@ input{background:#111;color:#fff;border:1px solid #555}
 #tc #bz{right:232px!important;bottom:82px!important;font-size:20px!important}
 }
 </style></head><body>
-<div id="hud"><div id="wv"></div><div id="xp"></div><div id="scope"></div><div id="pts"></div><div id="hp"></div><div id="am"></div><div id="msg"></div><div id="cross"></div><div id="dmg"></div></div>
+<div id="hud"><div id="wv"></div><div id="xp"></div><div id="sb"></div><div id="scope"></div><div id="pts"></div><div id="hp"></div><div id="am"></div><div id="msg"></div><div id="cross"></div><div id="dmg"></div></div>
 <canvas id="mm" width="150" height="150" style="position:fixed;right:12px;top:48px;border:2px solid #fff4;border-radius:50%;pointer-events:auto;display:none"></canvas>
 <div id="tc"><div id="lz"></div><div id="jz"><div id="jb"><div id="jk"></div></div></div>
 <div id="bf" class="tb" style="right:24px;bottom:30px;width:100px;height:100px;font-size:18px">FIRE</div><div id="br" class="tb" style="right:140px;bottom:24px">RELOAD</div><div id="bs" class="tb" style="right:24px;bottom:150px">RUN</div><div id="bz" class="tb" style="right:24px;bottom:250px;font-size:26px">⚡</div><div id="bm" class="tb" style="right:140px;bottom:196px">MAP</div><div id="ba" class="tb" style="right:256px;bottom:46px">AIM</div><div id="bh" class="tb" style="right:256px;bottom:130px;font-size:26px">🩹</div><div id="bw" class="tb" style="right:140px;bottom:110px">SWAP</div></div>
@@ -204,7 +204,7 @@ let ac;let SNDM=0;function snd(f,d,v){if(SNDM)return;try{ac=ac||new (window.Audi
 const s=ac.createBufferSource(),fi=ac.createBiquadFilter(),g=ac.createGain();fi.type='lowpass';fi.frequency.value=f;g.gain.value=v;s.buffer=b;s.connect(fi);fi.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
 // input
 const K={};let md=0,yaw=0,pit=0;
-addEventListener('keydown',e=>{K[e.code]=1;if(S.state=='play'){if(/^Digit\d$/.test(e.code)){const o=ORD.filter(i=>S.own[i]),k=(+e.code.slice(5)+9)%10;if(o[k]!=null)eq(o[k])};if(e.code=='KeyR')reload();if(e.code=='KeyE')useBlast();if(e.code=='KeyH')useMed();if(e.code=='ArrowLeft'||e.code=='ArrowUp'){e.preventDefault();cycle(-1)}if(e.code=='ArrowRight'||e.code=='ArrowDown'){e.preventDefault();cycle(1)}}});
+addEventListener('keydown',e=>{K[e.code]=1;if(S.state=='spec'&&S.hspec&&NET.host){if(e.code=='ArrowLeft'||e.code=='ArrowUp'){e.preventDefault();S.sti=(S.sti||0)-1}if(e.code=='ArrowRight'||e.code=='ArrowDown'){e.preventDefault();S.sti=(S.sti||0)+1}}if(S.state=='play'){if(/^Digit\d$/.test(e.code)){const o=ORD.filter(i=>S.own[i]),k=(+e.code.slice(5)+9)%10;if(o[k]!=null)eq(o[k])};if(e.code=='KeyR')reload();if(e.code=='KeyE')useBlast();if(e.code=='KeyH')useMed();if(e.code=='ArrowLeft'||e.code=='ArrowUp'){e.preventDefault();cycle(-1)}if(e.code=='ArrowRight'||e.code=='ArrowDown'){e.preventDefault();cycle(1)}}});
 addEventListener('keyup',e=>K[e.code]=0);
 addEventListener('contextmenu',e=>{if(S.state=='play')e.preventDefault()});
 addEventListener('mousedown',e=>{if(e.button==2){if(S.state=='play')S.ads=1;return}if(S.state=='play'){md=1;if(!document.pointerLockElement)try{R.domElement.requestPointerLock()}catch(x){}}});
@@ -220,11 +220,11 @@ if(w.flare){shootFlare(w);if(a.m<=0)reload();return}for(let p=0;p<w.pel;p++){rc.
 const h=rc.intersectObjects(zm,false)[0];if(S.pvp&&NET.on){const q=rc.intersectObjects(pmeshes(),false)[0];if(q&&(!h||q.distance<h.distance)){pvpHit(q,w);continue}}if(h){const z=h.object.userData.z,hs=!!h.object.userData.head,u=z.userData;if(u.dead)continue;if(hs){const cr=$('cross');cr.style.borderColor='#ff3030';setTimeout(()=>cr.style.borderColor='',140)}const dm=w.d*(hs?2.5:1);blood(h.point,hs?8:4);if(NET.on&&!NET.host){const o=NET.dm[u.id]||[0,0];NET.dm[u.id]=[Math.round(o[0]+dm),(o[1]||hs)?1:0]}else{u.hp-=dm;u.pd=.15;if(u.hp<=0)killZ(z,hs)}}}
 if(a.m<=0)reload()}
 // game flow
-function startWave(){if(NET.on&&!NET.host)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}S.wave++;if(S.wave==1)S.run={e:0,k:0,s:{}};S.tanks=S.wave%5?0:S.wave/5;S.queue=Math.round((6+S.wave*3)*(1+.7*others().length))+S.tanks;S.sp=0;S.state='play';$('ov').style.display='none';buildW();msg('WAVE '+S.wave+(S.tanks?' — TANK ZOMBIE!':''));spawnCrates();try{R.domElement.requestPointerLock()}catch(e){}}
+function startWave(){if(NET.on&&!NET.host)return;if(NET.on&&NET.host&&S.hspec&&!others().length){shop('You are spectating — wait for a player to join first');return}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}S.wave++;if(S.wave==1)S.run={e:0,k:0,s:{}};S.tanks=S.wave%5?0:S.wave/5;S.queue=Math.round((6+S.wave*3)*(1+.7*others().length))+S.tanks;S.sp=0;S.state=(S.hspec&&NET.on&&NET.host)?'spec':'play';if(S.state=='play'&&S.camMoved){cam.position.set(0,1.7,0);S.camMoved=0}$('ov').style.display='none';buildW();msg('WAVE '+S.wave+(S.tanks?' — TANK ZOMBIE!':''));spawnCrates();try{R.domElement.requestPointerLock()}catch(e){}}
 function msg(t){$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',2200)}
 function shop(title){if(BANS[MYID]){banScreen();return}if(S.scKeep)S.scKeep=0;else S.sc=-1;if(S.admin)S.pts=1e9;save();S.state='shop';md=0;try{document.exitPointerLock()}catch(e){}const o=$('ov');o.style.display='flex';
 let h=`<h1>DEAD HOUR</h1><div style="font-size:22px;margin-bottom:8px">${title}</div><div style="color:#e6c34a;font-size:24px;margin-bottom:8px">🪙 Coins: ${S.admin?'∞':S.pts}</div>`;
-h+=mpPanel();ORD.forEach(i=>{const w=WP[i],own=S.own[i],a=S.am[i];h+=`<div class="row"><span><b>${w.n}</b><br><small>DMG ${w.d}${w.pel>1?'x'+w.pel:''} · ${w.melee?'Melee · range '+w.range+'m':'Mag '+w.mag} · ${own&&!w.melee?`Ammo ${a.m}/${a.r}`:''}${own?' · 🔧 '+(S.admin?'∞':Math.round(S.dur[i])+'%'):''}</small></span>`+
+h+=mpPanel();SEC().forEach(i=>{if(typeof i=='string'){h+=hdr(i);return}const w=WP[i],own=S.own[i],a=S.am[i];h+=`<div class="row"><span><b>${w.n}</b><br><small>DMG ${w.d}${w.pel>1?'x'+w.pel:''} · ${w.melee?'Melee · range '+w.range+'m':'Mag '+w.mag} · ${own&&!w.melee?`Ammo ${a.m}/${a.r}`:''}${own?' · 🔧 '+(S.admin?'∞':Math.round(S.dur[i])+'%'):''}</small></span>`+
 (own?`<span><button onclick="ammo(${i})" ${S.pts<150||a.r>=w.res*2?'disabled':''}>${w.melee?'No ammo needed':'Ammo +'+w.res+' (150)'}</button> <button onclick="eqs(${i})" ${S.cur==i?'disabled':''}>${S.cur==i?'Equipped':'Equip'}</button>${!S.admin&&S.dur[i]<99.5?` <button onclick="repair(${i})" ${S.pts<repCost(i)?'disabled':''}>🔧 ${repCost(i)}</button>`:''}${i?` <button onclick="sell(${i})" style="background:${S.sc==i?'#8a1d16':'#555'}">${S.sc==i?'Sure? +':'Sell '}${sellPrice(i)}</button>`:''}</span>`:`<button onclick="buy(${i})" ${S.pts<w.p?'disabled':''}>Buy (${w.p})</button>`)+'</div>'});
 h+=extraRows();h+=`<div class="row"><span><b>Full Heal</b><br><small>Health ${Math.round(S.hp)}/100</small></span><button onclick="heal()" ${S.pts<300||S.hp>=100?'disabled':''}>Heal (300)</button></div>`;
 h+=`${NET.on&&!NET.host?'<div style="margin-top:14px;font-size:20px">Waiting for the host to start…</div>':'<button class="big" onclick="startWave()">'+(S.wave?'Start Wave '+(S.wave+1):(NET.on?'Start Co-op Game':'Begin — Wave 1'))+'</button>'}<small style="margin-top:10px">WASD move · Shift sprint · Mouse aim/shoot (hold to auto) · R reload · 1-9,0 pick guns · Arrow keys or mouse wheel cycle through ALL your guns · PvP toggle on the home screen · Headshots 2.5x · Touch: left stick moves, drag right side to aim, FIRE button · AIM button zooms (PC: hold right mouse)</small><small style="margin:14px 0;cursor:pointer;text-decoration:underline" onclick="ownerLogin()">Owner</small>${adminArea()}`;o.innerHTML=h}
@@ -232,7 +232,7 @@ window.buy=i=>{if(S.pts>=WP[i].p){S.pts-=WP[i].p;S.own[i]=1;S.cur=i;shop('Armory
 window.eqs=i=>{S.cur=i;shop('Armory')};window.ammo=i=>{S.pts-=150;S.am[i].r+=WP[i].res;shop('Armory')};window.heal=()=>{S.pts-=300;S.hp=100;shop('Armory')};window.startWave=startWave;
 function over(){save();S.state='dead';md=0;try{document.exitPointerLock()}catch(e){}const o=$('ov');o.style.display='flex';
 const r=S.run,top=Object.entries(r.s).sort((a,b)=>b[1]-a[1])[0];
-o.innerHTML=`<h1>YOU DIED</h1><div style="font-size:22px;margin-bottom:10px">Reached wave ${S.wave}</div><div class="row"><span>💰 Money earned</span><b style="color:#e6c34a">${r.e}</b></div><div class="row"><span>🔫 Most used gun</span><b>${top?WP[top[0]].n+' ('+top[1]+' shots)':'—'}</b></div><div class="row"><span>🧟 Zombies killed</span><b>${r.k}</b></div><div style="margin-top:10px;color:#e6c34a">Your ${S.pts} coins and weapons are kept.</div><button class="big" onclick="location.reload()">Back to Armory</button>`}
+o.innerHTML=`<h1>${S.hspec?'GAME OVER':'YOU DIED'}</h1><div style="font-size:22px;margin-bottom:10px">Reached wave ${S.wave}</div><div class="row"><span>💰 Money earned</span><b style="color:#e6c34a">${r.e}</b></div><div class="row"><span>🔫 Most used gun</span><b>${top?WP[top[0]].n+' ('+top[1]+' shots)':'—'}</b></div><div class="row"><span>🧟 Zombies killed</span><b>${r.k}</b></div><div style="margin-top:10px;color:#e6c34a">Your ${S.pts} coins and weapons are kept.</div><button class="big" onclick="location.reload()">Back to Armory</button>`}
 // touch
 const TD='ontouchstart' in window||navigator.maxTouchPoints>0;let JX=0,JY=0,RUN=0,jt=null,lt=null,lx=0,ly=0;
 function tb(id,dn,up){const e=$(id),o={passive:false};e.addEventListener('touchstart',v=>{v.preventDefault();v.stopPropagation();dn()},o);['touchend','touchcancel'].forEach(t=>e.addEventListener(t,v=>{v.preventDefault();up&&up()},o))}
@@ -242,7 +242,7 @@ function jm(t){const r=jb.getBoundingClientRect();let dx=(t.clientX-r.left-55)/5
 jz.addEventListener('touchstart',e=>{e.preventDefault();jt=e.changedTouches[0].identifier;jm(e.changedTouches[0])},po);
 jz.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier==jt)jm(t)},po);
 const je=e=>{for(const t of e.changedTouches)if(t.identifier==jt){jt=null;JX=JY=0;jk.style.left=jk.style.top='30px'}};jz.addEventListener('touchend',je);jz.addEventListener('touchcancel',je);
-lz.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];lt=t.identifier;lx=t.clientX;ly=t.clientY},po);
+lz.addEventListener('touchstart',e=>{e.preventDefault();if(S.state=='spec'&&S.hspec&&NET.host)S.sti=(S.sti||0)+1;const t=e.changedTouches[0];lt=t.identifier;lx=t.clientX;ly=t.clientY},po);
 lz.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier==lt){yaw-=(t.clientX-lx)*.006*(1-.55*adsK);pit=Math.max(-1.4,Math.min(1.4,pit-(t.clientY-ly)*.006*(1-.55*adsK)));lx=t.clientX;ly=t.clientY}},po);
 lz.addEventListener('touchend',()=>lt=null);
 // switch through every owned gun: Q / F keys or mouse wheel
@@ -261,6 +261,21 @@ const sellPrice=i=>Math.floor(WP[i].p*.5);
 window.sell=i=>{if(!i||!S.own[i])return;if(S.sc!==i){S.sc=i;S.scKeep=1;shop('Tap Sell again to confirm selling the '+WP[i].n);return}const p=sellPrice(i);S.pts+=p;S.own[i]=0;if(S.cur==i)S.cur=0;S.dur[i]=100;S.am[i]={m:WP[i].mag,r:WP[i].res};S.sc=-1;shop('💰 Sold '+WP[i].n+' for '+p+' coins')};
 window.togAll=()=>{S.all=S.all?0:1;shop('Armory')};
 function fireAll(){const c=S.cur,p0=pit;let first=1;for(const i of ORD){const w=WP[i];if(!S.own[i])continue;if(!w.auto&&S.held)continue;if((S.acd[i]||0)>0)continue;S.cur=i;S.cd=0;S.rl=0;SNDM=first?0:1;first=0;fire();S.acd[i]=w.r}SNDM=0;S.cur=c;S.cd=0;pit=p0+.01}
+const CATS=[
+['Pistols',['M1911 Pistol','.357 Revolver','Glock 18','Desert Eagle','Makarov','Five-seveN','Beretta 93R','Golden Desert Eagle','Colt Python']],
+['SMGs',['MP5 SMG','Uzi','Tommy Gun','UMP-45','MAC-10','P90','MP7','Vector','Skorpion']],
+['Shotguns',['Pump Shotgun','SPAS-12 Auto Shotgun','Double Barrel Shotgun','AA-12 Auto Shotgun','Sawed-Off Shotgun','Benelli M4','Street Sweeper','Mossberg 500']],
+['Rifles',['M4A1 Carbine','AK-47','FAMAS','SCAR-H','G36C','AUG','HK416','AN-94','M16A4','FN FAL','Galil ACE','M14 Marksman']],
+['Snipers',['Sniper Rifle','Barrett .50 AMR','Dragunov SVD','Hunting Rifle','Winchester Lever-Action','Kar98k','Mosin Nagant','Intervention','AWM','PGM Hecate II']],
+['Machine Guns',['M249 LMG','Minigun','RPK Light MG','M60 Machine Gun','PKM','MG42']],
+['Melee',['Combat Knife','Baseball Bat','Machete','Fire Axe','Katana','Sledgehammer','Chainsaw']],
+['Special',['Flare Gun','Crossbow','Railgun','Obliterator']]];
+const catOf=i=>{const c=CATS.find(c=>c[1].includes(WP[i].n));return c?c[0]:'Other'};
+const catIdx=n=>ORD.filter(i=>catOf(i)==n);
+const isOpen=n=>S.secOpen&&n in S.secOpen?S.secOpen[n]:n==catOf(S.cur);
+function SEC(){const out=[];for(const n of [...CATS.map(c=>c[0]),'Other']){const idx=catIdx(n);if(!idx.length)continue;out.push(n);if(isOpen(n))out.push(...idx)}return out}
+function hdr(n){const idx=catIdx(n),own=idx.filter(i=>S.own[i]).length,o=isOpen(n);return `<div class="row" style="background:#2c3038;cursor:pointer;margin-top:10px" onclick="togSec('${n}')"><b>${o?'▼':'▶'} ${n}</b><small>${own}/${idx.length} owned</small></div>`}
+window.togSec=n=>{S.secOpen=S.secOpen||{};S.secOpen[n]=!isOpen(n);const st=$('ov').scrollTop;shop('Armory');$('ov').scrollTop=st};
 const sellAllVal=()=>{let t=0;for(let i=1;i<WP.length;i++)if(S.own[i])t+=sellPrice(i);return t};
 window.sellAll=()=>{const t=sellAllVal();if(t<1)return;if(S.sc!==-9){S.sc=-9;S.scKeep=1;shop('Tap Sell all again to sell every gun except your pistol (+'+t+' coins)');return}
 for(let i=1;i<WP.length;i++)if(S.own[i]){S.own[i]=0;S.dur[i]=100;S.am[i]={m:WP[i].mag,r:WP[i].res}}S.cur=0;S.pts+=t;S.sc=-1;shop('💰 Sold all your guns for '+t+' coins')};
@@ -318,7 +333,7 @@ const r2=v=>Math.round(v*100)/100;
 function mpPanel(){let h=NET.err?`<div style="color:#e05a4f;margin:4px;max-width:90vw;text-align:center">${NET.err}</div>`:'';
 if(NET.on){const n=NET.room.peers().filter(p=>p.kind=='viewer'&&!banned(p)).length;h+=`<div class="row"><span>Room code <b style="font-size:26px;letter-spacing:5px;color:#e6c34a">${NET.code}</b><br><small>${NET.host?'You are the host':'Joined a co-op game'} · ${n} player${n>1?'s':''}: ${NET.room.peers().filter(p=>p.kind=='viewer'&&!banned(p)).map(p=>String(p.presence.n||'…').replace(/[<>&"]/g,'')).join(', ')}</small></span><button onclick="mpLeave('Armory')">Leave</button></div>`+(S.tmode?teamRows():'')+giftArea()+banArea()}
 else if(!S.wave)h+=`<div class="row"><span><b>Your name</b><br><small>Required for multiplayer</small></span><input id="nm" maxlength="14" placeholder="Name" value="${MYN}" style="width:140px;font:20px sans-serif;padding:6px"></div><div class="row"><span><b>Co-op Multiplayer</b><br><small>Host, then share the code</small></span><button onclick="mpStart(1)">Host game</button></div><div class="row"><input id="cd" maxlength="5" placeholder="CODE" style="width:110px;font:22px monospace;text-transform:uppercase;padding:6px"><button onclick="mpStart(0,$('cd').value)">Join with code</button></div>`;
-if(NET.on||!S.wave)h+=teamModeRow()+pvpRow();return h}
+if(NET.on||!S.wave)h+=teamModeRow()+pvpRow()+hspecRow();return h}
 async function mpStart(host,code){NET.err='';const nm=($('nm')?$('nm').value:MYN).replace(/[<>&"'`]/g,'').trim().slice(0,14);if(nm){MYN=nm;try{localStorage.setItem('dh_name',nm)}catch(e){}}else{NET.err='Enter your name before joining multiplayer.';return shop('Armory')}
 if(!RM){NET.err='PeerJS failed to load. Check your internet connection.';return shop('Armory')}
 if(host)code=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
@@ -326,7 +341,7 @@ code=(code||'').trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code)){NET.err='En
 try{NET.room=await RM.join(code,host)}catch(e){NET.err='Could not join ('+((e&&e.code)||'error')+'). Try again.';return shop('Armory')}
 Object.assign(NET,{on:1,host:!!host,code,n:MYN,kp:{},kx:{},lx:0,kc:{},lc:0,gf:{},lg:{},pd:{},lpd:{},tm:{},last:{},dm:{},zmap:{},pm:{},lk:0,hu:0,nh:0,q:0,t:0});
 NET.room.onPeers(c=>{if((c.joined.length||c.left.length)&&S.state=='shop')shop('Armory')});netTick();shop('Armory')}
-function mpLeave(m){try{NET.room&&NET.room.leave()}catch(e){}NET.on=0;NET.host=0;NET.room=null;for(const z of Z.concat(Z.dead||[])){sc.remove(z);rmBar(z)}Z.length=0;zm.length=0;Z.dead=[];for(const id in NET.pm)sc.remove(NET.pm[id]);NET.pm={};NET.zmap={};NET.dm={};S.queue=0;S.wave=0;shop(m||'Armory')}
+function mpLeave(m){S.hspec=0;$('sb').textContent='';$('sb')._t='';try{NET.room&&NET.room.leave()}catch(e){}NET.on=0;NET.host=0;NET.room=null;for(const z of Z.concat(Z.dead||[])){sc.remove(z);rmBar(z)}Z.length=0;zm.length=0;Z.dead=[];for(const id in NET.pm)sc.remove(NET.pm[id]);NET.pm={};NET.zmap={};NET.dm={};S.queue=0;S.wave=0;shop(m||'Armory')}
 const esc2=t=>String(t||'').replace(/[^\w-]/g,'').slice(0,40);
 function adminArea(){if(S.af&&!S.admin)return `<div class="row" style="margin-top:8px"><input id="ap" type="password" placeholder="Owner passcode" style="width:160px;padding:6px"><button onclick="ownerCheck()">Unlock</button></div>${S.ae?'<small style="color:#e05a4f">'+S.ae+'</small>':''}`;
 if(!S.admin)return '';const ps=NET.on?NET.room.peers().filter(p=>!p.sameTab&&p.kind=='viewer'):[];NET.al=ps.map(p=>({u:p.presence.u,n:p.presence.n}));NET.au=Object.keys(BANS);
@@ -359,6 +374,12 @@ if(gf.p>L.p){const n=gf.p-L.p;L.p=gf.p;S.pts+=n;gm(`🎁 ${nm} gifted you ${n} c
 function gm(t){msg(t);if(S.state=='shop')shop(t)}
 function teamModeRow(){const lock=NET.on&&!NET.host;return `<div class="row"><span><b>👥 Team mode</b><br><small>${S.tmode?'ON — host assigns teams, teammates cannot hurt each other, map shows only teammates':'OFF — everyone plays on their own'}${lock?' · set by host':''}</small></span><button onclick="togTeam()" ${lock?'disabled':''}>${S.tmode?'Turn OFF':'Turn ON'}</button></div>`}
 window.togTeam=()=>{if(NET.on&&!NET.host)return;S.tmode=S.tmode?0:1;shop('Armory');if(NET.on)netTick()};
+function hspecRow(){if(!(NET.on&&NET.host))return '';return `<div class="row"><span><b>👁 Host spectates</b><br><small>${S.hspec?'ON — you watch the game and see who dies and how many zombies each player kills. You do not play.':'OFF — you play together with everyone'}</small></span><button onclick="togSpec()">${S.hspec?'Turn OFF':'Turn ON'}</button></div>`}
+window.togSpec=()=>{S.hspec=S.hspec?0:1;shop('Armory')};
+NET.dd={};
+function hostBoard(){const L=[];for(const p of others()){const pr=p.presence,dead=!!pr.d;if(dead&&!NET.dd[p.peer])msg('☠ '+esc(pr.n)+' died');NET.dd[p.peer]=dead?1:0;L.push((dead?'☠ ':'❤ ')+esc(pr.n)+'   '+(dead?'DEAD':(pr.h|0)+' HP')+'   🧟 '+(NET.kc[p.peer]||0))}
+if(!S.hspec){const d=S.state=='spec';L.unshift((d?'☠ ':'❤ ')+esc(NET.n)+' (you)   '+(d?'DEAD':Math.ceil(S.hp)+' HP')+'   🧟 '+S.run.k)}
+const t='PLAYERS\n'+L.join('\n'),b=$('sb');if(b._t!==t){b._t=t;b.textContent=t}}
 function pvpRow(){const lock=NET.on&&!NET.host;return `<div class="row"><span><b>⚔ Shoot players (PvP)</b><br><small>${S.pvp?'ON — you can shoot other players':'OFF — only zombies take damage'}${lock?' · set by host':''}</small></span><button onclick="togPvp()" ${lock?'disabled':''}>${S.pvp?'Turn OFF':'Turn ON'}</button></div>`}
 window.togPvp=()=>{if(NET.on&&!NET.host)return;S.pvp=S.pvp?0:1;shop('Armory')};
 function pmeshes(){const a=[];for(const id in NET.pm){const g=NET.pm[id];if(!g.visible||(S.tmode&&teamOf(id)===myTeam()))continue;g.traverse(o=>{if(o.isMesh){o.userData.peer=id;a.push(o)}})}return a}
@@ -370,7 +391,7 @@ a(new THREE.BoxGeometry(.5,.75,.3),M(0x2d5a8a),0,1.15,0);a(new THREE.SphereGeome
 function netTick(){recvGifts();if(NET.on)for(const p of others()){const d=p.presence.pd&&p.presence.pd[myPeer()],L=NET.lpd[p.peer]||0;if(d>L){NET.lpd[p.peer]=d;if(!(S.tmode&&teamOf(p.peer)===myTeam()))pvpHurt(d-L,p.presence.n)}}
 const o={gf:NET.gf,u:MYID,pd:NET.pd,n:NET.n,x:r2(cam.position.x),z:r2(cam.position.z),y:r2(yaw),w:S.cur,h:Math.ceil(S.hp),d:(S.state=='spec'||S.state=='dead')?1:0};
 if(NET.host){o.H=1;o.bn=Object.keys(NET.ban);o.tmo=S.tmode?1:0;o.pvp=S.pvp?1:0;for(const p of NET.room.peers())if(p.kind=='viewer'&&NET.tm[p.peer]==null)NET.tm[p.peer]=Object.keys(NET.tm).length%4;o.tm=NET.tm;o.wv=S.wave;o.ph=S.state=='shop'?'shop':S.state=='dead'?'over':'play';o.q=Z.length+S.queue;o.kp=NET.kp;o.kx=NET.kx;o.kc=NET.kc;o.Z=[];for(const z of Z){const u=z.userData;o.Z.push(u.tank?-u.id:u.id,Math.round(z.position.x*10),Math.round(z.position.z*10),Math.round(u.hp),Math.round(z.rotation.y*100))}
-if(S.state=='spec'&&!others().some(p=>!p.presence.d))over()}else o.dm=NET.dm;
+hostBoard();if(S.state=='spec'&&!others().some(p=>!p.presence.d))over()}else o.dm=NET.dm;
 try{NET.room.presence(o).catch(()=>{})}catch(e){}}
 function unreg(z){rmBar(z);const i=Z.indexOf(z);if(i>=0)Z.splice(i,1);for(let j=zm.length-1;j>=0;j--)if(zm[j].userData.z===z)zm.splice(j,1)}
 function hostDmg(){for(const p of others()){const dm=p.presence.dm;if(!dm)continue;const L=NET.last[p.peer]=NET.last[p.peer]||{};for(const id in dm){const t=dm[id][0],hs=dm[id][1],pv=L[id]||0;if(t>pv){L[id]=t;const z=Z.find(q=>q.userData.id==id);if(z&&!z.userData.dead){const u=z.userData;u.hp-=t-pv;u.pd=.15;if(hs)u.hs=1;if(u.hp<=0)killZ(z,u.hs,p.peer)}}}}}
@@ -450,6 +471,8 @@ S.kick*=.85;S.sw=(S.sw||0)*.82;if(wm&&WP[S.cur].melee)wm.rotation.x=-1.2*S.sw;wg
 for(const c of AC)c.m.rotation.y+=dt*.5;
 if(pl)for(let i=AC.length-1;i>=0;i--){const c=AC[i];if(c.full&&Math.hypot(cam.position.x-c.x,cam.position.z-c.z)<2.2){setCrate(c,false);for(let j=0;j<WP.length;j++)if(S.own[j]&&!WP[j].melee)S.am[j].r=Math.min(S.am[j].r+Math.ceil(WP[j].res*.6),WP[j].res*2);msg('📦 Ammo restocked!');snd(900,.1,.3)}}
 {if(!pl)S.ads=0;adsK+=((pl&&S.ads?1:0)-adsK)*Math.min(1,dt*12);if(Math.abs(adsK-_ak)>.002||_aw!==S.cur){_ak=adsK;_aw=S.cur;const w=WP[S.cur],zz=w.melee?1:(w.d>=90&&w.sp<=.004)?3.2:1.5;cam.fov=72/(1+(zz-1)*adsK);cam.updateProjectionMatrix();wg.position.x=-.22*adsK;wg.position.y=.04*adsK;$('cross').style.transform=`scale(${1-.4*adsK})`;const sc2=zz>2&&adsK>.85;$('scope').style.display=sc2?'block':'none';if(wm)wm.visible=!sc2;$('ba').style.background=S.ads?'#2e7dd7cc':''}}
+if(S.state=='spec'&&S.hspec&&NET.on&&NET.host){const al=others().filter(p=>!p.presence.d&&p.presence.x!=null);if(al.length){S.sti=((S.sti||0)%al.length+al.length)%al.length;const t=al[S.sti].presence;cam.position.set(t.x,1.7,t.z);yaw=t.y;pit=0;cam.rotation.set(0,yaw,0);S.spT=String(t.n||'player').replace(/[<>&"]/g,'');S.camMoved=1}else S.spT=null}
+wg.visible=!(S.state=='spec'&&S.hspec&&NET.host);
 if(NET.on){NET.t+=dt;if(NET.t>.1){NET.t=0;netTick()}if(NET.on&&g)guestSync(dt);if(NET.on)syncPlayers(dt)}
 if(sim&&NET.on!==undefined){
 if(!g&&S.queue>0&&Z.length<24){S.sp-=dt;if(S.sp<=0){{const tk=S.tanks>0&&(S.queue<=S.tanks||Math.random()<.15);if(tk)S.tanks--;spawnZ(tk)}S.queue--;S.sp=Math.max(.35,1.6-S.wave*.1)}}
@@ -468,7 +491,7 @@ for(let i=parts.length-1;i>=0;i--){const p=parts[i],u=p.userData;u.t-=dt;u.v.y-=
 el.intensity*=.88;for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.ring){const k=Math.min(1,f.t/.45);f.m.scale.setScalar(1+k*(R_B-1));f.m.material.opacity=.4*(1-k)}else f.m.material.opacity=Math.max(0,1-f.t/.25);if(f.t>(f.ring?.45:.25)){sc.remove(f.m);f.m.geometry.dispose();fx.splice(i,1)}}
 updFlares(dt,T);
 const tv=TD&&sim;if(tv!==tcv){tcv=tv;$('tc').style.display=tv?'block':'none'}
-const w=WP[S.cur],a=S.am[S.cur];$('hp').textContent=(NET.on&&S.tmode?TN[myTeam()]+' team · ':'')+'HEALTH '+Math.ceil(S.hp);$('hp').style.color=NET.on&&S.tmode?hex(TC[myTeam()]):'';$('xp').textContent=`⚡ Blasts ${S.blast} (E)   ·   XP ${S.xp}/100   ·   🎁 Chests ${S.chests}   ·   🩹 Med ${S.med} (H)`;$('pts').textContent='🪙 COINS '+(S.admin?'∞':S.pts);$('wv').textContent='WAVE '+S.wave+'  ·  Zombies left: '+(g?NET.q:Z.length+S.queue)+(NET.on?'  ·  Room '+NET.code+' ('+(others().length+1)+' players)':'');$('am').textContent=S.state=='spec'?'DOWN — spectating':(S.all&&S.admin)?'⚡ ALL '+WP.length+' GUNS':S.rl?'RELOADING…':`${w.n}  ${w.melee?'MELEE':S.admin?'∞':a.m+' / '+a.r}  🔧 ${S.admin?'∞':S.dur[S.cur]<=0?'BROKEN':Math.round(S.dur[S.cur])+'%'}`;
+const w=WP[S.cur],a=S.am[S.cur];$('hp').textContent=(NET.on&&S.tmode?TN[myTeam()]+' team · ':'')+'HEALTH '+Math.ceil(S.hp);$('hp').style.color=NET.on&&S.tmode?hex(TC[myTeam()]):'';$('xp').textContent=`⚡ Blasts ${S.blast} (E)   ·   XP ${S.xp}/100   ·   🎁 Chests ${S.chests}   ·   🩹 Med ${S.med} (H)`;$('pts').textContent='🪙 COINS '+(S.admin?'∞':S.pts);$('wv').textContent='WAVE '+S.wave+'  ·  Zombies left: '+(g?NET.q:Z.length+S.queue)+(NET.on?'  ·  Room '+NET.code+' ('+(others().length+1)+' players)':'');$('am').textContent=S.state=='spec'?(S.hspec&&NET.host?'👁 Spectating '+(S.spT||'nobody alive')+'  (←/→ or tap to switch)':'DOWN — spectating'):(S.all&&S.admin)?'⚡ ALL '+WP.length+' GUNS':S.rl?'RELOADING…':`${w.n}  ${w.melee?'MELEE':S.admin?'∞':a.m+' / '+a.r}  🔧 ${S.admin?'∞':S.dur[S.cur]<=0?'BROKEN':Math.round(S.dur[S.cur])+'%'}`;
 mm.style.display=sim?'block':'none';if(sim&&FR%3==0)drawMap();
 R.render(sc,cam)}
 {const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');for(const id of['hp','xp','pts','wv','am']){const e=$(id);let v=null;Object.defineProperty(e,'textContent',{set(x){x=String(x);if(x!==v){v=x;d.set.call(e,x)}},get(){return v||''}})}}
